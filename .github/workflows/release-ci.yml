@@ -49,40 +49,11 @@ jobs:
           path: "app/prebuilt"
           key: ${{ runner.os }}-trime-jni-release-${{ steps.cache-hash.outputs.native-cache-hash }}
 
-      - name: Setup Keystore
-        run: |
-          cat << EOF > keystore.properties
-          keyBase64=${{ secrets.SIGNING_KEY }}
-          storePassword=${{ secrets.KEY_STORE_PASSWORD }}
-          keyAlias=${{ secrets.ALIAS }}
-          keyPassword=${{ secrets.KEY_PASSWORD }}
-          EOF
-
       - name: Build Trime
-        run: make release
+        run: ./gradlew assembleArm64-v8aDebug
 
-      - name: Add JNI cache
-        if: ${{ !steps.jni-cache.outputs.cache-hit }}
-        run: cp -R app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib app/prebuilt
-
-      - name: Build changelog
-        id: build_changelog
-        uses: mikepenz/release-changelog-builder-action@v6
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          commitMode: true
-          configurationJson: |
-            {
-              "template": "Change log from #{{FROM_TAG}} to #{{TO_TAG}}: #{{RELEASE_DIFF}}\n#{{UNCATEGORIZED}}",
-              "pr_template": "- [#{{MERGE_SHA}}] - #{{TITLE}}"
-            }
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create Stable release
-        uses: softprops/action-gh-release@v3
-        with:
-          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
-          body: ${{ steps.build_changelog.outputs.changelog }}
-          working_directory: "app/build/outputs/apk/release/"
-          files: |
-            *.apk
+          name: trime-arm64-v8a-debug
+          path: app/build/outputs/apk/**/debug/*.apk
