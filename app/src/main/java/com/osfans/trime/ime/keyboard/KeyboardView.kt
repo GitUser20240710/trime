@@ -42,9 +42,6 @@ class KeyboardView(
 
     init {
         isMotionEventSplittingEnabled = true
-
-	    isMotionEventSplittingEnabled = true
-
         setWillNotDraw(false)
         buildKeyViews()
     }
