@@ -41,6 +41,10 @@ class KeyboardView(
     internal val hideKeyHint: Boolean by AppPrefs.defaultInstance().keyboard.hideKeyHint
 
     init {
+        isMotionEventSplittingEnabled = true
+
+	    isMotionEventSplittingEnabled = true
+
         setWillNotDraw(false)
         buildKeyViews()
     }
